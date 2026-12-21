@@ -140,6 +140,7 @@ rss:
     - id: "yahoo-finance"
       name: "雅虎财经"
       url: "https://finance.yahoo.com/news/rssindex"
+      enabled: false                  # 官方该 RSS 地址已 404，先关闭避免每次运行报错
 
     # ─── 安全 / IT 类信息源（配合"数据安全""宕机""骗邮件"等关键词）───
     - id: "ithome"
