@@ -170,6 +170,28 @@ jobs:
         run: uv run python -m trendradar
 
       # --------------------------------------------------------------------------------
+      # 📄 发布到 GitHub Pages（自定义补充）
+      # 把本轮生成的 index.html 作为 Pages 制品部署，网页版报告随每次抓取自动刷新。
+      # 不写入仓库，避免仓库体积膨胀。需要 Pages 的 Build type 设为 "GitHub Actions"。
+      # --------------------------------------------------------------------------------
+      - name: Prepare Pages artifact
+        if: success()
+        run: |
+          mkdir -p pages_dist
+          if [ -f index.html ]; then
+            cp index.html pages_dist/index.html
+            echo "✅ 已准备本轮报告（$(du -h pages_dist/index.html | cut -f1)）"
+          else
+            echo "ℹ️ 未生成本轮 index.html，跳过发布"
+          fi
+
+      - name: Upload Pages artifact
+        if: success()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages_dist
+
+      # --------------------------------------------------------------------------------
       # ☁️ CLOUDFLARE PAGES DEPLOY / 部署到 Cloudflare Pages（可选）
       # --------------------------------------------------------------------------------
       # 将爬虫生成的 index.html 自动部署到 Cloudflare Pages，国内访问比 GitHub Pages 更快。
@@ -213,3 +235,25 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy cloudflare_dist --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+
+  # --------------------------------------------------------------------------------
+  # 📄 部署报告到 GitHub Pages（自定义补充）
+  # 与上面的 crawl 任务配合：抓取生成的 index.html 作为制品，由本任务发布上线。
+  # --------------------------------------------------------------------------------
+  deploy_pages:
+    name: Deploy report to Pages
+    needs: crawl
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
