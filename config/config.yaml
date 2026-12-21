@@ -141,6 +141,21 @@ rss:
       name: "雅虎财经"
       url: "https://finance.yahoo.com/news/rssindex"
 
+    # ─── 安全 / IT 类信息源（配合"数据安全""宕机""骗邮件"等关键词）───
+    - id: "ithome"
+      name: "IT之家"
+      url: "https://www.ithome.com/rss/"
+
+    - id: "anquanke"
+      name: "安全客"
+      url: "https://api.anquanke.com/data/v1/rss"
+      max_age_days: 7                 # 更新较慢，放宽到 7 天
+
+    - id: "seebug"
+      name: "知道创宇 404 漏洞播报"
+      url: "https://paper.seebug.org/rss/"
+      max_age_days: 7                 # 更新较慢，放宽到 7 天
+
     # 自定义源示例
     # - id: "custom-feed"
     #   name: "自定义源"
